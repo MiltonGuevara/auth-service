@@ -21,6 +21,7 @@ import { Organization } from './entities/organization.entity.js';
 import { Role } from './entities/role.entity.js';
 import { User } from './entities/user.entity.js';
 import { BadRequestException } from '@nestjs/common';
+import { MailService } from '../mail/mail.service.js';
 
 
 interface StoredRefreshSession {
@@ -46,6 +47,7 @@ export class AuthService {
     private readonly dataSource: DataSource,
     @Inject('REDIS_CLIENT')
     private readonly redis: Redis,
+    private readonly mailService: MailService
   ) {}
 
   /**
@@ -102,6 +104,15 @@ export class AuthService {
     });
     
     console.log(`[DEV] Token de verificación para ${dto.email}: ${verificationToken}`);
+
+    // 🚀 La transacción fue exitosa, ahora enviamos el correo de forma segura
+    try {
+      await this.mailService.sendVerificationEmail(savedUser.email, verificationToken);
+    } catch (error) {
+      // Opcional: Manejar si falla el envío de correo (puedes registrar el error 
+      // pero igual permitir el registro o lanzar una advertencia)
+      console.error('Error al enviar el correo de verificación:', error);
+    }
 
     return {
       message: 'Usuario registrado con éxito. Por favor verifica tu correo electrónico para activar completamente tu cuenta y organizaciones.',

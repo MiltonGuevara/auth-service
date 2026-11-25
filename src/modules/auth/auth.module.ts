@@ -15,6 +15,7 @@ import { Organization } from './entities/organization.entity.js';
 import { Role } from './entities/role.entity.js';
 import { Permission } from './entities/permission.entity.js';
 import { OrganizationMember } from './entities/organization-member.entity.js';
+import { MailModule } from '../mail/mail.module.js';
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Organization, Role, Permission, OrganizationMember]),
@@ -44,6 +45,7 @@ import { OrganizationMember } from './entities/organization-member.entity.js';
         };
       },
     }),
+    MailModule
   ],
   controllers: [AuthController],
   providers: [
