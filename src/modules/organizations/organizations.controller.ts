@@ -44,7 +44,7 @@ export class OrganizationsController {
     @Req() req: { user: { sub: string } },
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.organizationsService.findOne(req.user.sub, id);
+    return this.organizationsService.findOne(id);
   }
 
   @Patch(':id')
