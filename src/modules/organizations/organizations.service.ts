@@ -1,8 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './dto/organization.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { OrganizationMember } from '../auth/entities/organization-member.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class OrganizationsService {
+
+constructor(
+    @InjectRepository(OrganizationMember)
+    private readonly memberRepo: Repository<OrganizationMember>,
+  ) {}
+
   async create(userId: string, dto: CreateOrganizationDto) {
     // Aquí puedes agregar tu lógica con SQL nativo o TypeORM
     return {
@@ -13,7 +22,26 @@ export class OrganizationsService {
   }
 
   async findAllByUser(userId: string) {
-    return [];
+
+    const members = await this.memberRepo.find({
+    where: { userId },
+    relations: {
+      organization: true,
+      role: true,
+    },
+    order: {
+      isDefault: 'DESC',
+      joinedAt: 'ASC',
+    },
+  });
+
+  return members.map((member) => ({
+    ...member.organization,
+    role: member.role,
+    isDefault: member.isDefault,
+    joinedAt: member.joinedAt,
+  }));
+    //return [];
   }
 
   async findOne(userId: string, organizationId: string) {
