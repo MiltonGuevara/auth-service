@@ -149,8 +149,11 @@ export class AuthService {
    * Inicio de sesión: Valida contraseña con Argon2id y selecciona la organización por defecto.
    */
   async login(dto: LoginDto) {
-    const user = await this.userRepo.findOne({ where: { email: dto.email } });
-    if (!user || !user.isActive) {
+    const user = await this.userRepo.findOne({ 
+      where: { email: dto.email },
+    }
+    );
+    if (!user || !user.isActive) {      
       throw new UnauthorizedException('Credenciales inválidas o cuenta inactiva');
     }
 
@@ -163,7 +166,11 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
+    // Obtener la organizacion
+    const organization = await this.memberRepo.findOne({where : {userId : user.id}})
 
+    console.log('Vamos a devolver el token')
+    return this.generateTokens(user.id, organization?.organizationId!)
     // ... resto de tu lógica de login existente ...
   }
   /**
@@ -212,6 +219,7 @@ export class AuthService {
    * Genera el Access Token (RS256) y el Refresh Token rotativo en Redis.
    */
   async generateTokens(userId: string, organizationId: string) {
+    console.log('Consultar membresia');
     const membership = await this.getUserMembershipWithPermissions(userId, organizationId);
 
     if (!membership || !membership.organization.isActive) {
@@ -226,7 +234,6 @@ export class AuthService {
       role: membership.role.name,
       permissions: permissionCodes,
     };
-
     const accessToken = await this.jwtService.signAsync(payload, {
       algorithm: 'RS256',
       expiresIn: '15m',
@@ -250,7 +257,12 @@ export class AuthService {
 ): Promise<OrganizationMember | null> {
   return this.memberRepo.findOne({
     where: { userId, organizationId },
-    relations: ['organization', 'role', 'role.permissions'],
+    //relations: ['organization', 'role', 'role.permissions'],
+    relations: {
+              organization: true,
+              role: true
+              
+    }
   } as any);
 }
 
