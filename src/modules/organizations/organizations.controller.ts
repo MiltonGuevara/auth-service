@@ -13,6 +13,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagg
 import { JwtAuthGuard } from '../../common/decorators/guards/jwt.guard.js';
 import { OrganizationsService } from './organizations.service.js';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './dto/organization.dto.js';
+import { OrganizationDetailResponseDto, UserOrganizationSummaryDto } from './dto/response.dto.js';
 
 @ApiTags('Organizations')
 @ApiBearerAuth()
@@ -33,8 +34,7 @@ export class OrganizationsController {
 
   @Get()
   @ApiOperation({ summary: 'Listar organizaciones del usuario autenticado' })
-  @ApiResponse({ status: 200, description: 'Lista obtenida con éxito.' })
-  async findAllByUser(@Req() req: { user: { sub: string } }) {
+  async findAllByUser(@Req() req: { user: { sub: string } }): Promise<UserOrganizationSummaryDto[]> {
     return this.organizationsService.findAllByUser(req.user.sub);
   }
 
@@ -43,7 +43,7 @@ export class OrganizationsController {
   async findOne(
     @Req() req: { user: { sub: string } },
     @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  ): Promise<OrganizationDetailResponseDto> {
     return this.organizationsService.findOne(id);
   }
 

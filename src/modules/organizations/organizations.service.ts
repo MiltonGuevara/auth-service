@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { OrganizationMember } from '../auth/entities/organization-member.entity.js';
 import { Repository } from 'typeorm';
 import { Organization } from '../auth/entities/organization.entity.js';
+import { OrganizationDetailResponseDto, UserOrganizationSummaryDto } from './dto/response.dto.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -24,7 +25,7 @@ constructor(
     };
   }
 
-  async findAllByUser(userId: string) {
+  async findAllByUser(userId: string): Promise<UserOrganizationSummaryDto[]>  {
 
     const members = await this.memberRepo.find({
     where: { userId },
@@ -48,41 +49,13 @@ constructor(
   }
 
 
-  /*async findOne(userId: string, organizationId: string) {
-    const member = await this.memberRepo.findOne({
-      where: {
-        userId,
-        organizationId,
-      },
-      relations: {
-        organization: true,
-        role: true,
-      },
-    });
-
-    if (!member) {
-      // Verifica si la organización existe para distinguir 404 vs 403
-      const exists = await this.orgRepo.exists({ where: { id: organizationId } });
-      if (!exists) {
-        throw new NotFoundException('Organización no encontrada');
-      }
-      throw new ForbiddenException('No tienes acceso a esta organización');
-    }
-
-    return {
-      ...member.organization,
-      role: member.role,
-      isDefault: member.isDefault,
-      joinedAt: member.joinedAt,
-    };
-  }
-    */
+ 
 
   async update(userId: string, organizationId: string, dto: UpdateOrganizationDto) {
     return { id: organizationId, ...dto };
   } 
 
-    async findOne(organizationId: string) {
+  async findOne(organizationId: string) : Promise<OrganizationDetailResponseDto> {
   const organization = await this.orgRepo.findOne({
     where: { id: organizationId },
   });
