@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { OrganizationsModule } from './modules/organizations/organizations.module.js';
+import { HttpLoggerMiddleware } from './common/middleware/http-logguer.middleware.js';
 
 @Module({
   imports: [
@@ -34,4 +35,9 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
   controllers: [],
   providers: [],
 })
-export class AppModule {}
+export class AppModule implements NestModule  {
+
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(HttpLoggerMiddleware).forRoutes('*');
+  }
+}
