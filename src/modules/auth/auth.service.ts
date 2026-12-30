@@ -168,10 +168,7 @@ export class AuthService {
     }
     // Obtener la organizacion
     const organization = await this.memberRepo.findOne({where : {userId : user.id}})
-
-    console.log('Vamos a devolver el token')
     return this.generateTokens(user.id, organization?.organizationId!)
-    // ... resto de tu lógica de login existente ...
   }
   /**
    * Cambio de organización activa: Emite un nuevo JWT con el nuevo org_id y permisos de esa empresa.
@@ -219,7 +216,6 @@ export class AuthService {
    * Genera el Access Token (RS256) y el Refresh Token rotativo en Redis.
    */
   async generateTokens(userId: string, organizationId: string) {
-    console.log('Consultar membresia');
     const membership = await this.getUserMembershipWithPermissions(userId, organizationId);
 
     if (!membership || !membership.organization.isActive) {
